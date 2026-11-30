@@ -37,6 +37,7 @@ Karara bağlananlar (ayrıntı `DECISIONS.md`'de):
 - Site adresi site finder ile bulunur (Tavily araması, alan adına göre seçim, sayfadaki adresle doğrulama).
 - Site scan, Groq ve Playwright Aşama 1'de.
 - Groq siteden kanıt cümlesiyle olgu çıkarır, kanıt kodla kontrol edilir.
+- Trafilatura eklenmez, tekrar eden satırlar atılır.
 
 Henüz karara bağlanmamış konular:
 - Fit score'un parçaları. Önerilen tablo (backend 0/2, growth signal 0/1/2, remote 0/1) kelime eşleştirmeye dayanıyordu ve sitelerde çalışmadı. Groq'un çıkarabildiği olgulara göre yeniden ele alınacak.
@@ -44,6 +45,6 @@ Henüz karara bağlanmamış konular:
 - Site scan'in hangi sayfaları okuyacağı ve Playwright'a ne zaman başvuracağı.
 - Listede adresi yazan şirketlerde adres eskimişse ne yapılacağı.
 - Site finder'ın bulamadığı durumlar: alan adında şirket adı geçmeyenler, sitesinde adres yazmayanlar, ilk kelimesi kısa olanlar.
-- Test setinin hazırlanışı, trafilatura kütüphanesi, botun çalışma sıklığı.
+- Test setinin hazırlanışı, botun çalışma sıklığı.
 
 Aşama 1 kapsamı: Cyberpark, ODTÜ ve Hacettepe adapter'ları, site finder, site scan, Groq ile olgu çıkarma, birleştirme, basit puan, Neon, bot ve haftalık özet.

@@ -393,3 +393,25 @@ Deneme 9-10'daki 14 sitenin kayıtlı sayfaları üç metinle soruldu: ham, tekr
 - Şirket başına ortalama giriş: tekrarlar atılmış metinle yaklaşık 3.200 token (14 sitede 45.369). Çıkışla birlikte şirket başına kabaca 3.500-4.000 token. Günlük sınır yaklaşık 50-55 şirkete yetiyor.
 - 368 şirketlik Cyberpark listesinin okunabilen kısmı (yaklaşık 250 şirket) için bu, tek hesapla en az 5 gün demek.
 - Betiklere eklendi: günlük sınıra takılınca beklemek yerine durma, yarıda kalan denemeyi kaldığı yerden sürdürme.
+
+## 21. Düzeltilmiş soru (v3), deneme 12 (2026-11-14, kalanı 2026-11-30)
+
+Daha önce okunmamış 15 site (seed 20261125), tekrarları atılmış metin, her site eski soru (v2) ve yeni soruyla (v3) soruldu. Etiketler denemeden önce yazıldı. İlk 21 istek 14 Kasım'da, günlük sınır yüzünden kalan 9 istek 30 Kasım'da, aynı kayıtlı metinlerle. v3'te kanıtta kelime sınırı yok ve kısaltma yasak, "danışmanlık" hayır örneklerinden çıktı, müşteriye yazılım geliştirmek açıkça yes. Betik: `trials/trial_prompt_v3.py`.
+
+| Kriter | Sonuç |
+|---|---|
+| v3'te kanıtların en az %95'i metinde geçmeli | Tutmadı: 31/33 (%94) |
+| v3'te "kendi yazılımı" en az %85 doğru ve v2'den düşük değil | Tutmadı: 11/13 (%84,6), v2 12/13 |
+| Okunamayan siteye "unknown" | Sınanmadı: 15 sitenin hepsi okundu |
+
+| | v2 | v3 |
+|---|---|---|
+| Kendi yazılımı doğru | 12/13 | 11/13 |
+| Doğru ve kanıtı da metinde geçen | 8/13 | 9/13 |
+| Üründe yapay zekâ doğru | 12/12 | 12/12 |
+| Kanıt metinde geçiyor | 26/34 (2'si parçalı) | 31/33 |
+
+- v3'ün iki hatası: Adım Teknoloji (animasyon, LED ekran; etiket no) için "yes" dedi, kanıtı yapay zekâyla video üretimi cümlesiydi (v2 "unknown" demişti, o da yanlış). Bilten (etiket no) için "unknown" dedi; v2 "no" dedi ama kanıtı metinde geçmedi.
+- v3 kanıt biçimini belirgin düzeltti. Kalan iki kayıp kanıt: menü listesi "..." ile birleştirilmiş (Ekinoks), başlık ve cümle birleştirilmiş (Codebase).
+- "Satıyor mu, geliştiriyor mu" yine zayıf sınandı. Teknik Grup (parça tedarikçisi) iki soruda da doğru "no" çıktı, ama yazılım satan bir dağıtıcı örneklemde yoktu.
+- Harcanan token: 30 istek 119.163, istek başına yaklaşık 4.000.

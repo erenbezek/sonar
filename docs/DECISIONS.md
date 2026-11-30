@@ -43,3 +43,4 @@
 | 2026-11-13 | Site finder Tavily kullanır. Şirket başına 1-2 kredi. | Web arama servisi olarak Tavily seçilmişti. Rehber sitelerini aramadan dışlamaya izin veriyor. |
 | 2026-11-13 | Playwright Aşama 1'e girer. Yalnızca düz okuma yetmediğinde kullanılır. Bu, "olmazsa Playwright, sonraki aşamalarda" kararının yerini alır. | JavaScript ile yüklenen 3 sitenin 2'sini okudu, doğrulanamayan 3 sitenin 2'sini kurtardı. Tavily'nin sayfa metni çıkarma özelliği aynı 3 sitede 0/3 yaptı. |
 | 2026-11-13 | Bot doğrulama sayfaları aşılmaya çalışılmaz. Şirket "okunamadı" olarak kalır. | Sitenin koyduğu engele saygı. Okunamayan şirket low data olur, ceza almaz. |
+| 2026-11-14 | Trafilatura eklenmez. Groq'a giden metinde sitenin sayfaları arasında tekrar eden satırlar atılır. | 14 sitede doğruluk aynı çıktı (22/24). Trafilatura token'ı daha çok azaltıyor (%36'ya karşı %20) ama yeni bağımlılık ve bazı gerçek içeriği atıyor (FINDINGS bölüm 18-19). Eren onayladı. |
