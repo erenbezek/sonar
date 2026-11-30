@@ -2,7 +2,7 @@
 import re
 import time
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 import requests
 
@@ -144,6 +144,69 @@ def select_pages(base: str, links: list[tuple[str, str]]) -> dict[str, list[tupl
                 continue
             picked[category].append((url, text, score))
             taken.add(url)
+            if len(picked[category]) == PICKS[category]:
+                break
+    return picked
+
+
+# Düzeltilmiş kural (deneme 13). Kelimeler token başında aranır: "projesoft" ürün sayılmaz.
+CATEGORY_RX_V2 = {
+    "product": re.compile(r"^(urun|cozum|hizmet|product|solution|service|faaliyet|yetenek|kabiliyet|capabilit|sektor|sector|platform|modul|"
+                          r"consulting|danismanlik|expertise|uzmanlik|portfolio|portfoy|(proje|project)(ler|lerimiz|s)?$)"),
+    "about": re.compile(r"^(hakkimizda|hakkinda|kurumsal|about|company|corporate)|^(bizkimiz|whoweare)$"),
+    "career": re.compile(r"^(kariyer|career|jobs$)|^(insankaynak|joinus|acikpozisyon)"),
+}
+_PHRASES = {"biz kimiz": "bizkimiz", "who we are": "whoweare", "insan kaynak": "insankaynak", "join us": "joinus", "acik pozisyon": "acikpozisyon",
+            "ne yapiyoruz": "faaliyet", "what we do": "faaliyet"}
+
+
+def _tokens(s: str) -> list[str]:
+    s = re.sub(r"[^a-z0-9]+", " ", lower_tr(s))
+    for phrase, joined in _PHRASES.items():
+        s = s.replace(phrase, joined)
+    return s.split()
+
+
+def _page_key(url: str) -> str:
+    """Aynı sayfanın www'li, http'li ve sonu / olan hallerini birleştirir."""
+    u = urlparse(url)
+    path = re.sub(r"/(index|default)\.\w+$", "", u.path).rstrip("/")
+    return host(url) + path + (("?" + u.query) if u.query else "")
+
+
+def select_pages_v2(base: str, links: list[tuple[str, str]]) -> dict[str, list[tuple[str, str, float]]]:
+    """select_pages'in düzeltilmiş hali: tekrar yok, token eşleşmesi, sayfa içi bölüm bağlantısı sayılmaz,
+    uzun bağlantı metni (haber, yazı başlığı) metin eşleşmesi sayılmaz."""
+    scored: dict[str, dict[str, tuple[str, str, float]]] = {c: {} for c in CATEGORY_RX_V2}
+    for href, text in links:
+        if not href or href.startswith(("mailto:", "tel:", "javascript:")) or "#" in href:
+            continue
+        url = urljoin(base, href)
+        path = urlparse(url).path
+        if not same_site(host(url), host(base)) or SKIP_FILE_RX.search(url) or path in ("", "/"):
+            continue
+        key = _page_key(url)
+        if key == _page_key(base) or SKIP_PATH_RX.search(lower_tr(path)):
+            continue
+        text_tokens = _tokens(text) if len(text.split()) <= 6 else []
+        segments = [unquote(x) for x in path.split("/") if x]
+        for category, rx in CATEGORY_RX_V2.items():
+            in_text = any(rx.search(t) for t in text_tokens)
+            in_path = any(rx.search(t) for x in segments for t in _tokens(x))
+            if not (in_text or in_path):
+                continue
+            score = 2.0 * in_text + 1.0 * in_path + (1.0 if 0 < len(text.split()) <= 4 else 0.0) - 0.2 * len(segments)
+            if key not in scored[category] or score > scored[category][key][2]:
+                scored[category][key] = (url, text, score)
+    picked: dict[str, list[tuple[str, str, float]]] = {}
+    taken: set[str] = set()
+    for category in ("career", "about", "product"):
+        picked[category] = []
+        for key, item in sorted(scored[category].items(), key=lambda kv: -kv[1][2]):
+            if key in taken:
+                continue
+            picked[category].append(item)
+            taken.add(key)
             if len(picked[category]) == PICKS[category]:
                 break
     return picked

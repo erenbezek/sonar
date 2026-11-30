@@ -415,3 +415,19 @@ Daha önce okunmamış 15 site (seed 20261125), tekrarları atılmış metin, he
 - v3 kanıt biçimini belirgin düzeltti. Kalan iki kayıp kanıt: menü listesi "..." ile birleştirilmiş (Ekinoks), başlık ve cümle birleştirilmiş (Codebase).
 - "Satıyor mu, geliştiriyor mu" yine zayıf sınandı. Teknik Grup (parça tedarikçisi) iki soruda da doğru "no" çıktı, ama yazılım satan bir dağıtıcı örneklemde yoktu.
 - Harcanan token: 30 istek 119.163, istek başına yaklaşık 4.000.
+
+## 22. Sayfa seçimi, deneme 13: düzeltilmiş kural (2026-11-30)
+
+Deneme 9'daki dört kusur düzeltildi (`select_pages_v2`): aynı sayfanın www'li/www'suz hali tek sayılır, kelimeler token başında aranır ("projesoft" eşleşmez), eksik kelimeler eklendi, sayfa içi bölüm bağlantıları sayılmaz. Hiç okunmamış 15 sitede (seed 20261126) eski kuralla (v1) aynı ana sayfa üzerinde karşılaştırıldı. Sayfalar hangi kuralın seçtiği görülmeden etiketlendi. Betikler: `trials/trial_page_select.py`, `trials/trial_page_select_labels.py`.
+
+Paydaya girmeyen 3 site: Narlab (açılmıyor), TurkAI ve MedData (ürünler ana sayfanın bölümleri).
+
+| Kriter | v1 | v2 |
+|---|---|---|
+| İlk ürün sayfası doğru, en az %85 ve v1'den düşük değil | 6/12 | Tutmadı: 6/12 (sektör sayfaları doğru sayılırsa ikisi de 7/12) |
+| Aynı sayfanın iki kez seçildiği site: 0 | 0 | Tuttu, ama sınanmadı: v1'de de 0 |
+| Yanlış kariyer ya da hakkımızda sayfası: en fazla 1 site | 3 | Tutmadı: 2 |
+
+- Düzeltmeler ürün sayfası seçiminde hiçbir şey kazandırmadı; iki kural aynı sitelerde yanıldı. Deneme 9'daki %83 iyimserdi.
+- Hatalar kelimenin anlamından geliyor: "Bilgi Toplumu Hizmetleri" (yasal sayfa), "Çözüm Ortaklarımız", "Kurumsal Eğitim Hizmetleri" hakkımızda sayıldı, "İnsan Kaynakları Modülü" (ürün) kariyer sayıldı, "Ürünleri Gör" fiyat sayfasına gidiyor. Innology, jeoIT ve Mobiliz'de ürün sayfalarının adı ürünün kendi adı, hiçbir genel kelime geçmiyor.
+- Açılan 14 sitenin 14'ünde ana sayfa tek başına en az 311 kelime. Ana sayfanın Groq için yetip yetmediği ölçülmedi.
